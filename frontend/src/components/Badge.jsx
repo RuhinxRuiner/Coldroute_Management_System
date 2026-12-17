@@ -5,6 +5,8 @@ const TONES = {
   PENDING: "orange", MINOR: "orange",
   CANCELLED: "red", REJECTED: "red", CRITICAL: "red",
   CARRIER: "red", SUPPLIER: "orange",
+  // features 4-6
+  ON_TIME: "green", SAFE: "green", DELAYED: "red", AT_RISK: "red",
 };
 const nice = (v) => String(v).toLowerCase().replace("_", " ").replace(/^\w/, (c) => c.toUpperCase());
 
