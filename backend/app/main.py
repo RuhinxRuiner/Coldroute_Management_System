@@ -31,9 +31,11 @@ from .Features.feature1 import feature1  # noqa: E402
 from .Features.feature4 import feature4  # noqa: E402
 from .Features.feature5 import feature5  # noqa: E402
 from .Features.feature6 import feature6  # noqa: E402
+from .Features.feature7 import bp as reports_bp  # noqa: E402
+from .Features.feature8 import feature8  # noqa: E402
 from .auth import create_token, current_user, hash_password, public_user, require, verify_password  # noqa: E402
 from .db import close_db, get_db  # noqa: E402
-from .Features.feature7 import bp as reports_bp  # noqa: E402
+
 
 log = logging.getLogger("coldroute")
 
@@ -60,7 +62,8 @@ app.register_blueprint(feature1, url_prefix="/api")  # feature 1
 app.register_blueprint(feature4, url_prefix="/api")  # feature 4 (Member 2)
 app.register_blueprint(feature5, url_prefix="/api")  # feature 5 (Member 2)
 app.register_blueprint(feature6, url_prefix="/api")  # feature 6 (Member 2)
-app.register_blueprint(reports_bp)  # features 7, 8, 9 (Member 3)
+app.register_blueprint(reports_bp)  # features 7 (Member 3)
+app.register_blueprint(feature8, url_prefix="/api")  # feature 8
 CORS(app, origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","))
 
 

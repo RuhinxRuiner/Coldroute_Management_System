@@ -159,7 +159,7 @@ export const MODULES = [
   },
   {
     perm: "reports.scorecard", path: "/reports/scorecard", label: "Scorecard", icon: Award, group: "Reports",
-    subtitle: "Supplier and truck performance", action: null,
+    subtitle: "Supplier and truck performance", action: null, endpoint: "/reports/scorecard",
     columns: [
       { key: "name", label: "Name" }, { key: "kind", label: "Type" }, { key: "ship", label: "Shipments" },
       { key: "rate", label: "Rejection rate" },
