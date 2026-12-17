@@ -1,8 +1,4 @@
--- ColdRoute - Cold-Chain Perishable Logistics Management System
--- CSE370 | Section 08 | Team 12 | MariaDB 10.4+ | XAMPP | phpMyAdmin
--- WARNING: Drops and recreates the coldroute database.
--- Sample login password for all users: abcd1234 (stored using bcrypt).
--- Warehouse Manager holds users.manage (approves users, assigns roles).
+
 
 DROP DATABASE IF EXISTS coldroute;
 CREATE DATABASE coldroute CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
