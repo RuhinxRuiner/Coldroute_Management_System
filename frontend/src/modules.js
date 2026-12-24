@@ -172,7 +172,7 @@ export const MODULES = [
   },
   {
     perm: "reports.expiring", path: "/reports/expiring", label: "Expiring Stock", icon: Timer, group: "Reports",
-    subtitle: "Stock close to expiry and markdown suggestions", action: null,
+    subtitle: "Stock close to expiry and markdown suggestions", action: null, endpoint: "/reports/expiring",
     columns: [
       { key: "item", label: "Item" }, { key: "qty", label: "Boxes" }, { key: "expiry", label: "Expires" },
       { key: "mark", label: "Suggested markdown", type: "badge" },

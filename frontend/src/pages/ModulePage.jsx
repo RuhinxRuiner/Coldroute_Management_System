@@ -8,7 +8,6 @@ import PageHeader from "../components/PageHeader.jsx";
 import StatCard from "../components/StatCard.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { CHARTS } from "../charts.js";
-
 // icon names that the Python API may use in `summary` cards
 const ICONS = { loss: TrendingDown, carrier: Truck, supplier: Building2, boxes: PackageX };
 
@@ -45,7 +44,6 @@ export default function ModulePage({ module: m }) {
 
   if (live && error) return <>{header}<div className="banner error"><div><strong>Could not load this report.</strong><span>{error}</span></div></div></>;
   if (live && !data) return <>{header}<div className="cards three">{[0, 1, 2].map((i) => <div key={i} className="card skeleton" style={{ height: 128 }} />)}</div><div className="panel skeleton" style={{ height: 320 }} /></>;
-
   return (
     <>
       {header}
