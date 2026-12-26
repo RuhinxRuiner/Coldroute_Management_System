@@ -28,12 +28,16 @@ from pydantic import BaseModel, EmailStr, Field, ValidationError  # noqa: E402
 from werkzeug.exceptions import HTTPException  # noqa: E402
 
 from .Features.feature1 import feature1  # noqa: E402
+from .Features.feature2 import feature2  # noqa: E402
+from .Features.feature3 import feature3 
 from .Features.feature4 import feature4  # noqa: E402
 from .Features.feature5 import feature5  # noqa: E402
 from .Features.feature6 import feature6  # noqa: E402
 from .Features.feature7 import feature7  # noqa: E402
 from .Features.feature8 import feature8  # noqa: E402
 from .Features.feature9 import feature9
+from .Features.feature10 import feature10
+from .Features.feature11 import feature11
 from .auth import create_token, current_user, hash_password, public_user, require, verify_password  # noqa: E402
 from .db import close_db, get_db  # noqa: E402
 
@@ -60,12 +64,16 @@ app = Flask(__name__)
 app.json = ApiJSON(app)
 app.teardown_appcontext(close_db)
 app.register_blueprint(feature1, url_prefix="/api")  # feature 1
+app.register_blueprint(feature2, url_prefix="/api") # feature 2
+app.register_blueprint(feature3, url_prefix="/api")
 app.register_blueprint(feature4, url_prefix="/api")  # feature 4 (Member 2)
 app.register_blueprint(feature5, url_prefix="/api")  # feature 5 (Member 2)
 app.register_blueprint(feature6, url_prefix="/api")  # feature 6 (Member 2)
 app.register_blueprint(feature7,url_prefix="/api/reports")  # features 7 (Member 3)
 app.register_blueprint(feature8, url_prefix="/api")  # feature 8
 app.register_blueprint(feature9, url_prefix="/api")  # feature 9
+app.register_blueprint(feature10, url_prefix="/api")  # feature 10
+app.register_blueprint(feature11, url_prefix="/api")
 CORS(app, origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","))
 
 

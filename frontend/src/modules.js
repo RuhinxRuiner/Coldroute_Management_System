@@ -26,7 +26,7 @@ export const MODULES = [
   },
   {
     perm: "shipments.manage", path: "/shipments", label: "Shipments", icon: Route, group: "Warehouse",
-    subtitle: "Build FEFO shipments and dispatch them", action: "New shipment",
+    subtitle: "Build FEFO shipments and dispatch them", action: "New shipment", endpoint: "/shipments/new",
     columns: [
       { key: "id", label: "Shipment" }, { key: "store", label: "Store" }, { key: "truck", label: "Truck" },
       { key: "eta", label: "Expected" }, { key: "status", label: "Status", type: "badge" },
@@ -98,7 +98,7 @@ export const MODULES = [
   },
   {
     perm: "orders.view_all", path: "/orders", label: "All Orders", icon: ClipboardList, group: "Warehouse",
-    subtitle: "Every order placed by every store", action: null,
+   subtitle: "Every order placed by every store", action: null, endpoint: "/orders",
     columns: [
       { key: "id", label: "Order" }, { key: "store", label: "Store" }, { key: "date", label: "Placed" },
       { key: "status", label: "Status", type: "badge" },
@@ -112,7 +112,7 @@ export const MODULES = [
   },
   {
     perm: "restock.manage", path: "/restock", label: "Restocking", icon: RefreshCw, group: "Warehouse",
-    subtitle: "Order more stock from suppliers", action: "New restock",
+    subtitle: "Order more stock from suppliers", action: "New restock", endpoint: "/restock",
     columns: [
       { key: "item", label: "Item" }, { key: "boxes", label: "Boxes" }, { key: "cost", label: "Unit cost" },
       { key: "supplier", label: "Supplier" }, { key: "status", label: "Status", type: "badge" },
@@ -140,7 +140,7 @@ export const MODULES = [
   },
   {
     perm: "orders.place", path: "/my-orders", label: "My Orders", icon: ShoppingCart, group: "Store",
-    subtitle: "Place and cancel orders for your stores", action: "Place order",
+    subtitle: "Place and cancel orders for your stores", action: "Place order", endpoint: "/my-orders",
     columns: [
       { key: "id", label: "Order" }, { key: "store", label: "Store" }, { key: "items", label: "Items" },
       { key: "status", label: "Status", type: "badge" },
