@@ -265,3 +265,20 @@ nav { margin-top: 16px; flex: 1; }
 .intake input:focus, .intake select:focus { outline: 0; border-color: #60a5fa88; box-shadow: 0 0 0 3px #60a5fa22; }
 .intake .form-error, .intake-actions { grid-column: 1 / -1; }
 .intake-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* shipment builder */
+.ship-step { margin: 22px 0 12px; font-size: 14px; font-weight: 600; color: var(--text); }
+.ship-step small { display: block; margin-top: 4px; color: var(--text-2); font-weight: 400; font-size: 13px; }
+.load-meter { margin: 0 0 14px; }
+.load-meter-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 13px; color: var(--text-2); }
+.load-meter-bar { height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.load-meter-fill { height: 100%; border-radius: 99px; background: #60a5fa; transition: width .2s; }
+.load-meter.over .load-meter-fill { background: #f87171; }
+.load-meter.over .load-meter-top strong:last-child { color: #f87171; }
+.pick-table th:first-child, .pick-table td:first-child { width: 44px; }
+.pick-table tbody tr { cursor: pointer; }
+.pick-table tbody tr.picked { background: #60a5fa18; }
+.pick-table input { width: 18px; height: 18px; accent-color: #60a5fa; cursor: pointer; }
+.soon-tag { padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #f8717126; color: #f87171; }
+.panel > form > .form-error { margin-top: 14px; }
+.panel > form > .intake-actions { margin-top: 16px; }

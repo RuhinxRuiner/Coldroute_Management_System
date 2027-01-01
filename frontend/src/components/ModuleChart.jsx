@@ -16,15 +16,26 @@ function Tip({ active, payload, label, unit }) {
     </div>
   );
 }
-
+// Round a size up to a tidy axis end: 9 -> 10, 13 -> 20, 42 -> 50.
+function roundUp(n) {
+  const step = 10 ** Math.floor(Math.log10(n));
+  const f = n / step;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * step;
+}
 // One chart component for every feature page. `chart` comes from charts.js.
 export default function ModuleChart({ chart }) {
   const { type, data, series, unit = "" } = chart;
   const axisUnit = unit.trim();
+  const values = data.flatMap((d) => series.map((s) => d[s.key])).filter((v) => typeof v === "number");
+  const lowest = Math.min(...values);
+  const allNegative = values.length > 0 && lowest < 0 && Math.max(...values) <= 0;
+  const bottom = allNegative ? roundUp(-lowest) : 0; // e.g. -9 -> 10
+  const domain = allNegative ? [-bottom, 0] : undefined;
+  const ticks = allNegative ? [0, 1, 2, 3, 4, 5].map((i) => Number((-bottom + (bottom / 5) * i).toFixed(4))) : undefined;
   const common = { data, margin: { top: 8, right: 8, left: -6, bottom: 0 } };
   const grid = <CartesianGrid stroke="#ffffff0f" strokeDasharray="2 6" vertical={false} />;
   const x = <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />;
-  const y = <YAxis tick={AXIS} axisLine={false} tickLine={false} width={46} tickFormatter={(v) => v} unit={axisUnit.length <= 2 ? axisUnit : ""} />;
+  const y = <YAxis domain={domain} ticks={ticks} reversed={allNegative} tick={AXIS} axisLine={false} tickLine={false} width={46} tickFormatter={(v) => v} unit={axisUnit.length <= 2 ? axisUnit : ""} />;
   const tip = <Tooltip content={<Tip unit={unit} />} cursor={type === "bar" ? { fill: "#ffffff08" } : { stroke: "#ffffff30" }} />;
   const legend = series.length > 1 ? <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12.5, color: "#a1a1aa" }} /> : null;
 
@@ -50,7 +61,8 @@ export default function ModuleChart({ chart }) {
       ) : (
         <BarChart {...common} barGap={4}>
           {grid}{x}{y}{tip}{legend}
-          <ReferenceLine y={0} stroke="#ffffff22" />
+            <ReferenceLine y={0} stroke="#ffffff22" />
+                      {chart.divider && <ReferenceLine x={chart.divider} stroke="#ffffff55" strokeDasharray="5 5" />}
           {series.map((s) => (
             <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} radius={[6, 6, 0, 0]} maxBarSize={44} />
           ))}

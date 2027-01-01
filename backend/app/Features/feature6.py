@@ -1,15 +1,5 @@
 # FEATURE 6: Store delivery inspection and partial rejection (Member 2).
-#
-#   GET  /api/deliveries                    shipments going to (or delivered at) the stores I manage
-#   POST /api/deliveries/<id>/inspect       record boxes_rejected per batch and close the delivery
-#
-# Rules
-#   - only a role holding deliveries.inspect (Store Manager), and only for a store they manage
-#   - the shipment must be IN_TRANSIT
-#   - for every batch on it: 0 <= boxes_rejected <= quantity, and a spoilage_reason is required
-#     when boxes_rejected is more than zero (accepted boxes = quantity - boxes_rejected, not stored)
-#   - closing sets shipment_status = DELIVERED and actual_arrival_time = now; the truck is then free,
-#     because a truck counts as busy only while it has an IN_TRANSIT shipment
+
 from flask import Blueprint, abort, request
 
 from ..auth import require_permission

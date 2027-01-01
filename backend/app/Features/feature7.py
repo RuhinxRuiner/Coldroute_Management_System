@@ -9,7 +9,7 @@ from flask import Blueprint
 from ..auth import require
 from ..db import get_db
 
-bp = Blueprint("reports", __name__, url_prefix="/api/reports")
+feature7 = Blueprint("reports", __name__)
 
 CARRIER, SUPPLIER = "CARRIER", "SUPPLIER"
 TAKA = "\u09f3"  # the taka sign
@@ -27,30 +27,23 @@ SELECT
     b.unit_cost,
     b.boxes_rejected * b.unit_cost AS loss,
     b.spoilage_reason,
-    CASE
-        WHEN MAX(CASE WHEN al.alert_level <> 'NONE' THEN 1 ELSE 0 END) = 1
-        THEN 'CARRIER'
-        ELSE 'SUPPLIER'
-    END AS liable_party
+    IF(
+        EXISTS (
+            SELECT 1
+            FROM Temperature_With_Alert al
+            WHERE al.shipment_id = b.shipment_id
+              AND al.alert_level <> 'NONE'
+        ),
+        'CARRIER',
+        'SUPPLIER'
+    ) AS liable_party
 FROM Cargo_Batch b
-JOIN Shipment sh       ON sh.shipment_id = b.shipment_id
-JOIN Supplier sup      ON sup.supplier_id = b.supplier_id
-JOIN Truck tr          ON tr.truck_id = sh.truck_id
-JOIN Retail_Store st   ON st.store_id = sh.store_id
-LEFT JOIN Temperature_With_Alert al
-    ON al.shipment_id = b.shipment_id
+JOIN Shipment sh      ON sh.shipment_id = b.shipment_id
+JOIN Supplier sup     ON sup.supplier_id = b.supplier_id
+JOIN Truck tr         ON tr.truck_id = sh.truck_id
+JOIN Retail_Store st  ON st.store_id = sh.store_id
 WHERE b.boxes_rejected > 0
   AND sh.shipment_status = 'DELIVERED'
-GROUP BY
-    b.batch_id,
-    b.item_name,
-    b.shipment_id,
-    sup.company_name,
-    tr.license_plate,
-    st.store_name,
-    b.boxes_rejected,
-    b.unit_cost,
-    b.spoilage_reason
 ORDER BY loss DESC, b.batch_id;
 """
 
@@ -128,7 +121,7 @@ def build_loss_report(records: list[dict]) -> dict:
     }
 
 
-@bp.get("/loss")
+@feature7.get("/loss")
 @require("reports.loss")
 def spoilage_loss():
     with get_db().cursor() as cur:

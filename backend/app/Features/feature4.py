@@ -1,5 +1,6 @@
 # FEATURE 4: Transit temperature tracking and delay check (Member 2).
 #
+<<<<<<< HEAD
 #   GET  /api/temperature   shipments now IN_TRANSIT (with the DELAYED check) and every reading
 #   POST /api/temperature   record one checkpoint reading for an IN_TRANSIT shipment
 #
@@ -9,6 +10,9 @@
 #   - a reading cannot be dated in the future
 #   - a shipment is DELAYED when its latest reading is later than its expected_arrival_time
 #     (the CASE WHEN lives in SHIPMENT_SQL in feature5.py so every screen uses the same rule)
+=======
+
+>>>>>>> 4909dfb506ef5a589ec7765f316f4cd99b8933c1
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 

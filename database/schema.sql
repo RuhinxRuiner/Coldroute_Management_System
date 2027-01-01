@@ -1,5 +1,3 @@
-
-
 DROP DATABASE IF EXISTS coldroute;
 CREATE DATABASE coldroute CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE coldroute;
@@ -17,7 +15,6 @@ CREATE TABLE `User` (
     Last_name VARCHAR(100) NOT NULL,
     `password` VARCHAR(255) NOT NULL,
     role_name VARCHAR(100) NOT NULL,
-    status ENUM('PENDING','APPROVED','REJECTED') NOT NULL DEFAULT 'PENDING',
     approved_by INT DEFAULT NULL,
     approved_at DATETIME DEFAULT NULL,
     FOREIGN KEY (role_name) REFERENCES Role(role_name) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -161,37 +158,37 @@ CREATE TABLE Supplier_Restock (
 INSERT INTO Role VALUES (1,'Warehouse Manager'),(2,'Store Manager'),(3,'Finance Auditor'),(4,'Administrator');
 
 SET @pw = '$2b$12$NmyBHgdAMem4tq5FZQonSuuLZYR4uPRxiO8rZyVgx.axCShWumbgu';
-INSERT INTO `User` (user_id,email,First_name,Middle_name,Last_name,`password`,role_name,status,approved_by,approved_at) VALUES
-(1,'tahmid@coldroute.com','Tahmid',NULL,'Jubair',@pw,'Warehouse Manager','APPROVED',NULL,NOW()),
-(2,'shahriar@coldroute.com','Shahriar',NULL,'Hossain',@pw,'Store Manager','APPROVED',1,NOW()),
-(3,'jamil@coldroute.com','Jamil','Hasan Khan','Ruhin',@pw,'Finance Auditor','APPROVED',1,NOW()),
-(4,'abubakar@coldroute.com','Abu',NULL,'Bakar',@pw,'Store Manager','APPROVED',1,NOW()),
-(5,'nadia@coldroute.com','Nadia',NULL,'Karim',@pw,'Warehouse Manager','APPROVED',1,NOW()),
-(6,'farhan@coldroute.com','Farhan',NULL,'Chowdhury',@pw,'Store Manager','PENDING',NULL,NULL),
-(7,'tariq@coldroute.com','Tariq',NULL,'Ahmed',@pw,'Administrator','PENDING',NULL,NULL);
+INSERT INTO `User` (user_id,email,First_name,Middle_name,Last_name,`password`,role_name,approved_by,approved_at) VALUES
+(7,'tariq@coldroute.com','Tariq',NULL,'Ahmed',@pw,'Administrator',NULL,NOW()),
+(1,'tahmid@coldroute.com','Tahmid',NULL,'Jubair',@pw,'Warehouse Manager',7,NOW()),
+(2,'shahriar@coldroute.com','Shahriar',NULL,'Hossain',@pw,'Store Manager',7,NOW()),
+(3,'jamil@coldroute.com','Jamil','Hasan Khan','Ruhin',@pw,'Finance Auditor',7,NOW()),
+(4,'abubakar@coldroute.com','Abu',NULL,'Bakar',@pw,'Store Manager',7,NOW()),
+(5,'nadia@coldroute.com','Nadia',NULL,'Karim',@pw,'Warehouse Manager',7,NOW()),
+(6,'farhan@coldroute.com','Farhan',NULL,'Chowdhury',@pw,'Store Manager',NULL,NULL);
 
 INSERT INTO Permission (permission_id,`type`,`role`,label,approved_by) VALUES
-(1,'dashboard.view','General','View the dashboard',1),
-(2,'batches.manage','Warehouse','Batches: log intake, assign cold storage',1),
-(3,'shipments.manage','Warehouse','Shipments: build (FEFO) and dispatch',1),
-(4,'temperature.record','Warehouse','Temperature: record transit readings',1),
-(5,'storage.manage','Warehouse','Cold-storage zones',5),
-(6,'suppliers.manage','Warehouse','Suppliers',5),
-(7,'fleet.manage','Warehouse','Trucks and drivers',5),
-(8,'stores.manage','Warehouse','Retail stores',1),
-(9,'orders.view_all','Warehouse','View all store orders',1),
-(10,'restock.manage','Warehouse','Supplier restocking',5),
-(11,'deliveries.inspect','Store','Inspect deliveries and record rejected boxes',1),
-(12,'orders.place','Store','Place and cancel own store orders',1),
-(13,'reports.loss','Reports','Report: spoilage loss and liability',5),
-(14,'reports.scorecard','Reports','Report: supplier and truck scorecard',5),
-(15,'reports.expiring','Reports','Report: expiring stock and markdown',1),
-(16,'users.manage','Administration','Approve users, manage roles and access',1);
+(1,'dashboard.view','General','View the dashboard',7),
+(2,'batches.manage','Warehouse','Batches: log intake, assign cold storage',7),
+(3,'shipments.manage','Warehouse','Shipments: build (FEFO) and dispatch',7),
+(4,'temperature.record','Warehouse','Temperature: record transit readings',7),
+(5,'storage.manage','Warehouse','Cold-storage zones',7),
+(6,'suppliers.manage','Warehouse','Suppliers',7),
+(7,'fleet.manage','Warehouse','Trucks and drivers',7),
+(8,'stores.manage','Warehouse','Retail stores',7),
+(9,'orders.view_all','Warehouse','View all store orders',7),
+(10,'restock.manage','Warehouse','Supplier restocking',7),
+(11,'deliveries.inspect','Store','Inspect deliveries and record rejected boxes',7),
+(12,'orders.place','Store','Place and cancel own store orders',7),
+(13,'reports.loss','Reports','Report: spoilage loss and liability',7),
+(14,'reports.scorecard','Reports','Report: supplier and truck scorecard',7),
+(15,'reports.expiring','Reports','Report: expiring stock and markdown',7),
+(16,'users.manage','Administration','Approve users, manage roles and access',7);
 
 INSERT INTO Role_Permission (role_id,permission_id) VALUES
-(1,1),(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(1,8),(1,9),(1,10),(1,16),
+(1,1),(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(1,8),(1,9),(1,10),
 (2,1),(2,11),(2,12),(3,1),(3,13),(3,14),(3,15),
-(4,1),(4,9),(4,13),(4,14),(4,15);
+(4,1),(4,9),(4,13),(4,14),(4,15),(4,16);
 
 INSERT INTO Supplier VALUES
 (1,'Brac Fisheries','brac.fisheries@brac.net'),(2,'Kazi Farms','info@kazifarms.com'),
@@ -252,7 +249,7 @@ INSERT INTO Store_Order VALUES
 (3,NOW()-INTERVAL 2 DAY,'PENDING',3,2),(4,NOW()-INTERVAL 5 DAY,'CANCELLED',3,2);
 
 INSERT INTO `Order` VALUES
-(1,'Fresh Milk',100),(1,'Yogurt',60),(2,'Cheese Blocks',40),(2,'Butter',20),(3,'Insulin',10),(4,'Ice Cream',30);
+(1,'Fresh Milk',100),(1,'Yogurt',60),(2,'Cheese Blocks',40),(2,'Butter',20),(3,'Insulin Vials',10),(4,'Ice Cream',30);
 
 INSERT INTO Supplier_Restock VALUES
 (1,4,4,'Spinach',80,9,NOW()-INTERVAL 1 DAY,'PENDING',1),
@@ -261,7 +258,7 @@ INSERT INTO Supplier_Restock VALUES
 (4,1,3,'Beef Cuts',50,200,NOW()-INTERVAL 1 DAY,'PENDING',1);
 
 CREATE VIEW Temperature_With_Alert AS
-SELECT t.temperature_id, t.shipment_id, t.`date`, t.recorded_temp, t.checkpoint_location,
+SELECT t.temperature_id, t.shipment_id, t.`date`, t.recorded_temp, t.checkpoint_location, t.WM_user_id,
     CASE
         WHEN MAX(GREATEST(0, cb.min_temp - t.recorded_temp, t.recorded_temp - cb.max_temp)) > 2 THEN 'CRITICAL'
         WHEN MAX(GREATEST(0, cb.min_temp - t.recorded_temp, t.recorded_temp - cb.max_temp)) > 0 THEN 'MINOR'
@@ -269,4 +266,4 @@ SELECT t.temperature_id, t.shipment_id, t.`date`, t.recorded_temp, t.checkpoint_
     END AS alert_level
 FROM Temperature t
 LEFT JOIN Cargo_Batch cb ON cb.shipment_id = t.shipment_id
-GROUP BY t.temperature_id, t.shipment_id, t.`date`, t.recorded_temp, t.checkpoint_location;
+GROUP BY t.temperature_id, t.shipment_id, t.`date`, t.recorded_temp, t.checkpoint_location, t.WM_user_id;

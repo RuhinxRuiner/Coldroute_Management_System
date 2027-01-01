@@ -3,12 +3,13 @@ import { Check, Clock, UserCheck, Users, X } from "lucide-react";
 import { api } from "../api.js";
 import Badge from "../components/Badge.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import RoleAccess from "../components/RoleAccess.jsx";
 import StatCard from "../components/StatCard.jsx";
 import { useToast } from "../components/Toast.jsx";
 
 const TABS = [["ALL", "All"], ["PENDING", "Pending"], ["APPROVED", "Approved"], ["REJECTED", "Rejected"]];
 
-// Warehouse Manager screen: approve/reject registrations and assign roles. Talks to /api/users.
+// Administrator screen: approve/reject registrations, assign roles, and decide what each role may do. Talks to /api/users and /api/access.
 export default function UsersPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -59,7 +60,7 @@ export default function UsersPage() {
 
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Approved by</th><th className="right">Actions</th></tr></thead>
+            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Decided by</th><th className="right">Actions</th></tr></thead>
             <tbody>
               {list.map((u) => (
                 <tr key={u.user_id}>
@@ -76,7 +77,7 @@ export default function UsersPage() {
                     </select>
                   </td>
                   <td><Badge value={u.status} /></td>
-                  <td className="muted">{u.approved_by ?? "-"}</td>
+                  <td className="muted">{u.approved_by ? `${u.approved_by}, ${new Date(u.approved_at).toLocaleDateString([], { dateStyle: "medium" })}` : "-"}</td>
                   <td className="right">
                     {!u.is_me && (
                       <div className="row-actions">
@@ -102,6 +103,7 @@ export default function UsersPage() {
           </table>
         </div>
       </section>
+      <RoleAccess />
       {toast}
     </>
   );
