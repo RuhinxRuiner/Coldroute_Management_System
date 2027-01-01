@@ -131,7 +131,7 @@ def login():
     if not row or not verify_password(body.password, row["password"]):
         abort(401, "Incorrect email or password")
     if row["status"] == "PENDING":
-        abort(403, "Your account is waiting for approval by a Warehouse Manager")
+        abort(403, "Your account is waiting for approval by a Adminstrator")
     if row["status"] == "REJECTED":
         abort(403, "Your registration was rejected")
     return {"token": create_token(row["user_id"]), "user": public_user(db, row)}
