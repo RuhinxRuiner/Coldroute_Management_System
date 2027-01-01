@@ -38,6 +38,7 @@ from .Features.feature8 import feature8  # noqa: E402
 from .Features.feature9 import feature9
 from .Features.feature10 import feature10
 from .Features.feature11 import feature11
+from .Features.feature12 import feature12
 from .auth import create_token, current_user, hash_password, public_user, require, verify_password  # noqa: E402
 from .db import close_db, get_db  # noqa: E402
 
@@ -74,6 +75,7 @@ app.register_blueprint(feature8, url_prefix="/api")  # feature 8
 app.register_blueprint(feature9, url_prefix="/api")  # feature 9
 app.register_blueprint(feature10, url_prefix="/api")  # feature 10
 app.register_blueprint(feature11, url_prefix="/api")
+app.register_blueprint(feature12, url_prefix="/api")
 CORS(app, origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","))
 
 
@@ -171,97 +173,6 @@ def me():
     return current_user()
 
 
-# ---------- users & roles (Warehouse Manager) ----------
-class RoleIn(BaseModel):
-    role_name: str
-
-
-def _target(db, user_id: int, me_id: int) -> dict:
-    if user_id == me_id:
-        abort(400, "You cannot change your own account")
-    with db.cursor() as cur:
-        cur.execute("SELECT user_id, status FROM `User` WHERE user_id = %s", (user_id,))
-        row = cur.fetchone()
-    if not row:
-        abort(404, "User not found")
-    return row
-
-
-@app.get("/api/users")
-@require("users.manage")
-def list_users():
-    user, db = g.user, get_db()
-    with db.cursor() as cur:
-        cur.execute(
-            """SELECT u.user_id, u.email, u.First_name, u.Middle_name, u.Last_name,
-                      u.role_name, u.status, u.approved_at,
-                      CONCAT(a.First_name, ' ', a.Last_name) AS approved_by_name
-               FROM `User` u
-               LEFT JOIN `User` a ON a.user_id = u.approved_by
-               ORDER BY FIELD(u.status, 'PENDING', 'APPROVED', 'REJECTED'), u.user_id"""
-        )
-        rows = cur.fetchall()
-        cur.execute("SELECT role_name FROM Role ORDER BY role_id")
-        role_names = [r["role_name"] for r in cur.fetchall()]
-    users = [
-        {
-            "user_id": r["user_id"],
-            "email": r["email"],
-            "name": " ".join(p for p in (r["First_name"], r["Middle_name"], r["Last_name"]) if p),
-            "initials": (r["First_name"][:1] + r["Last_name"][:1]).upper(),
-            "role": r["role_name"],
-            "status": r["status"],
-            "approved_by": r["approved_by_name"],
-            "approved_at": r["approved_at"],
-            "is_me": r["user_id"] == user["user_id"],
-        }
-        for r in rows
-    ]
-    return {"users": users, "roles": role_names}
-
-
-@app.patch("/api/users/<int:user_id>/role")
-@require("users.manage")
-def assign_role(user_id: int):
-    body = read_body(RoleIn)
-    user, db = g.user, get_db()
-    _target(db, user_id, user["user_id"])
-    with db.cursor() as cur:
-        cur.execute("SELECT 1 FROM Role WHERE role_name = %s", (body.role_name,))
-        if not cur.fetchone():
-            abort(400, "Unknown role")
-        cur.execute("UPDATE `User` SET role_name = %s WHERE user_id = %s", (body.role_name, user_id))
-    return {"ok": True}
-
-
-@app.post("/api/users/<int:user_id>/approve")
-@require("users.manage")
-def approve_user(user_id: int):
-    user, db = g.user, get_db()
-    row = _target(db, user_id, user["user_id"])
-    if row["status"] == "APPROVED":
-        abort(400, "Already approved")
-    with db.cursor() as cur:
-        cur.execute(
-            "UPDATE `User` SET status = 'APPROVED', approved_by = %s, approved_at = NOW() WHERE user_id = %s",
-            (user["user_id"], user_id),
-        )
-    return {"ok": True}
-
-
-@app.post("/api/users/<int:user_id>/reject")
-@require("users.manage")
-def reject_user(user_id: int):
-    user, db = g.user, get_db()
-    row = _target(db, user_id, user["user_id"])
-    if row["status"] == "REJECTED":
-        abort(400, "Already rejected")
-    with db.cursor() as cur:
-        cur.execute(
-            "UPDATE `User` SET status = 'REJECTED', approved_by = NULL, approved_at = NULL WHERE user_id = %s",
-            (user_id,),
-        )
-    return {"ok": True}
 
 
 # ---------- dashboard (read-only) ----------
