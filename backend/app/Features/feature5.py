@@ -1,15 +1,4 @@
 # FEATURE 5: Temperature alert levels (Member 2).
-<<<<<<< HEAD
-#
-# alert_level is never stored. The Temperature_With_Alert view (database/schema.sql) works it out
-# for every reading by comparing recorded_temp with the min/max range of every batch on the shipment
-# and keeping the worst result: NONE (inside), MINOR (2 C or less outside), CRITICAL (more than 2 C).
-#
-# This file adds the per-batch side: a batch is AT_RISK when any reading on its shipment was outside
-# that batch's own range. The shipment page (Temperature screen and Inspect Deliveries screen)
-# calls GET /api/shipments/<id>/alerts.
-=======
->>>>>>> 4909dfb506ef5a589ec7765f316f4cd99b8933c1
 from flask import Blueprint, abort
 
 from ..auth import current_user
